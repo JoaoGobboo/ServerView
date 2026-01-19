@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=67", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vps-tui"
+version = "0.1.0"
+description = "Local TUI to monitor multiple VPS via SSH"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "textual>=0.55.0",
+  "asyncssh>=2.14.0",
+  "PyYAML>=6.0",
+]
+
+[project.scripts]
+vps-tui = "vps_tui.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vps_tui*"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"

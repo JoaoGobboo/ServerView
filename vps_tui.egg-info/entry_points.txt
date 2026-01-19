@@ -1,0 +1,2 @@
+[console_scripts]
+vps-tui = vps_tui.__main__:main

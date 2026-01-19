@@ -1,0 +1,47 @@
+poll_interval_seconds: 10
+connections_poll_interval_seconds: 2
+ssh:
+  connect_timeout_seconds: 8
+  command_timeout_seconds: 15
+  known_hosts: ~/.ssh/known_hosts
+
+hosts:
+  - name: vps-prod-1
+    address: 203.0.113.10
+    port: 22
+    user: ubuntu
+    key_path: ~/.ssh/id_ed25519
+    tags: [prod, web]
+
+services:
+  - name: api
+    host: vps-prod-1
+    kind: docker_container
+    selector:
+      name: api-container
+    checks:
+      - kind: port
+        port: 3000
+      - kind: http
+        url: http://127.0.0.1:3000/health
+        expect_status: 200
+        latency_warn_seconds: 1.5
+      - kind: requests
+        mode: tcp_connections
+        port: 3000
+        active_warn: 200
+        syn_recv_warn: 20
+    remediation:
+      kind: docker_restart
+      failure_threshold: 3
+      cooldown_seconds: 120
+      max_actions_per_hour: 3
+
+scripts:
+  - name: deploy-api
+    description: Deploy da API (git pull + restart)
+    path: scripts/deploy_api.sh
+    scope_tags: [prod]
+    sudo: true
+    confirm_required: true
+    timeout_seconds: 300
